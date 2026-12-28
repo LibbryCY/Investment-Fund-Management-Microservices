@@ -1,0 +1,44 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ganache-cli
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ganache-cli
+  template:
+    metadata:
+      labels:
+        app: ganache-cli
+    spec:
+      containers:
+        - name: ganache
+          #image: trufflesuite/ganache-cli:v6.12.2
+          image: trufflesuite/ganache:v7.9.2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8545
+          args:
+          - --host=0.0.0.0
+          - --wallet.totalAccounts=10
+          - --wallet.defaultBalance=1000
+          - --chain.chainId=1337
+          - --deterministic
+          - --chain.hardfork=berlin
+          - --miner.defaultGasPrice=20000000000
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: ganache-cli
+spec:
+  type: LoadBalancer
+  selector:
+    app: ganache-cli
+  ports:
+    - port: 8545
+      targetPort: 8545

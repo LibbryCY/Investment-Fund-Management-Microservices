@@ -1,0 +1,93 @@
+version: '3.8'
+
+services:
+  # DB
+  auth-db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: auth_password
+      POSTGRES_DB: auth_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - auth_db_data:/var/lib/postgresql/data 
+  
+  mongo-db:
+    image: mongo:8.3
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_db_data:/data/db
+
+  redis-db:
+    image: redis:alpine
+    restart: always
+    ports:
+      - "6379:6379"
+
+  # Auth
+  auth-service:
+    build:
+      context: ./auth 
+    ports:
+      - "5000:5000"
+    restart: on-failure
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://auth_user:auth_password@auth-db:5432/auth_db
+      - JWT_SECRET_KEY=super-secret-key-change-in-production
+    depends_on:
+      - auth-db
+
+  # Employee
+  employee-service:
+    build:
+      context: ./employee 
+    ports:
+      - "5001:5001"
+    restart: on-failure
+    environment:
+      - JWT_SECRET_KEY=super-secret-key-change-in-production
+
+      - MONGO_HOST=mongo-db
+      - MONGO_PORT=27017
+      - MONGO_USERNAME=root
+      - MONGO_PASSWORD=example
+      - MONGO_DB=investment_fund
+      
+      - REDIS_HOST=redis-db
+      - REDIS_PORT=6379
+    depends_on:
+      - mongo-db
+      - redis-db
+
+  # Director
+  director-service:
+    build:
+      context: ./director
+    ports:
+      - "5002:5002"
+    restart: on-failure
+    environment:
+      - JWT_SECRET_KEY=super-secret-key-change-in-production
+      
+      - MONGO_HOST=mongo-db
+      - MONGO_PORT=27017
+      - MONGO_USERNAME=root
+      - MONGO_PASSWORD=example
+      - MONGO_DB=investment_fund
+      
+      - REDIS_HOST=redis-db
+      - REDIS_PORT=6379
+    depends_on:
+      - mongo-db
+      - redis-db
+
+volumes:
+  auth_db_data:
+  mongo_db_data:

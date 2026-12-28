@@ -1,0 +1,5 @@
+flask==3.1.0
+flask-sqlalchemy==3.1.0
+flask-jwt-extended==4.6.0
+psycopg2-binary==2.9.12
+emval==0.1.12

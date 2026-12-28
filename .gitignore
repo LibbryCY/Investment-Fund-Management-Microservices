@@ -1,0 +1,6 @@
+iep_grader/
+**/.venv/**
+**/*.txt
+!**/requirements.txt
+**/instance/**
+**/__pycache__/**
